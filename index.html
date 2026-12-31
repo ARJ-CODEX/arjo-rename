@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>ARJO Rename</title>
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <img class="brand-icon" src="icon-192.png" alt="">
+      <div class="brand-text"><h1>ARJO Rename</h1><p>Batch rename, safely</p></div>
+    </div>
+    <nav class="menu" aria-label="Main">
+      <button type="button" class="menu-item is-active" data-view="rename">Rename</button>
+      <button type="button" class="menu-item" data-view="presets">Presets</button>
+      <button type="button" class="menu-item" data-view="history">History &amp; undo</button>
+      <button type="button" class="menu-item" data-view="guide">Guide</button>
+    </nav>
+    <div class="sidebar-foot">
+      <nav class="arj-links" aria-label="A.R.J links"><a href="https://github.com/ARJ-CODEX" target="_blank" rel="noopener noreferrer" aria-label="A.R.J on GitHub" title="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a><a href="https://arj-apps.pages.dev" target="_blank" rel="noopener noreferrer" aria-label="A.R.J apps" title="A.R.J apps"><img src="arj-home.webp" alt=""></a><a href="https://arj-donate.pages.dev" target="_blank" rel="noopener noreferrer" aria-label="Support A.R.J" title="Support A.R.J"><img src="arj-donate.webp" alt=""></a></nav>
+      <p class="arj-copy">© A.R.J</p>
+    </div>
+  </aside>
+
+  <main class="content" id="content">
+    <section class="view is-active" id="view-rename">
+      <div class="toolbar card">
+        <div class="toolbar-row">
+          <button type="button" id="pick-files" class="btn btn-primary">Pick files</button>
+          <button type="button" id="pick-folder" class="btn btn-primary">Pick folder</button>
+          <button type="button" id="clear-entries" class="btn">Clear list</button>
+          <label class="field inline">Sort
+            <select id="sort-mode">
+              <option value="name">Name A–Z</option>
+              <option value="name-desc">Name Z–A</option>
+              <option value="mtime">Modified, oldest first</option>
+              <option value="mtime-desc">Modified, newest first</option>
+              <option value="size">Size, smallest first</option>
+              <option value="size-desc">Size, largest first</option>
+            </select>
+          </label>
+        </div>
+        <div class="toolbar-row options">
+          <label class="check"><input type="checkbox" id="opt-recursive"> Subfolders</label>
+          <label class="field inline">Depth
+            <input type="number" id="opt-depth" min="1" max="8" step="1" value="3">
+          </label>
+          <label class="check"><input type="checkbox" id="opt-dirs"> Include folders</label>
+          <label class="check"><input type="checkbox" id="opt-hidden"> Hidden files</label>
+          <label class="field inline grow">Only extensions
+            <input type="text" id="opt-exts" placeholder="jpg, png" autocomplete="off">
+          </label>
+        </div>
+        <p class="hint" id="entries-hint">No files yet. Pick files or a folder to start; nothing is renamed until you press Apply.</p>
+      </div>
+
+      <div class="card">
+        <h2>Rules</h2>
+        <div class="rules-grid">
+          <label class="field">Prefix<input type="text" id="rule-prefix" maxlength="200" autocomplete="off"></label>
+          <label class="field">Suffix<input type="text" id="rule-suffix" maxlength="200" autocomplete="off"></label>
+          <label class="field">Find<input type="text" id="rule-find" maxlength="500" autocomplete="off"></label>
+          <label class="field">Replace with<input type="text" id="rule-replace" maxlength="200" autocomplete="off"></label>
+          <label class="check"><input type="checkbox" id="rule-regex"> Regular expression</label>
+          <label class="check"><input type="checkbox" id="rule-ignorecase"> Ignore case</label>
+          <label class="field">Case
+            <select id="rule-case">
+              <option value="none">Keep</option>
+              <option value="lower">lowercase</option>
+              <option value="upper">UPPERCASE</option>
+              <option value="title">Title Case</option>
+              <option value="sentence">Sentence case</option>
+              <option value="camel">camelCase</option>
+              <option value="pascal">PascalCase</option>
+              <option value="kebab">kebab-case</option>
+              <option value="snake">snake_case</option>
+            </select>
+          </label>
+          <label class="field">Spaces become
+            <select id="rule-spaces">
+              <option value="">Keep spaces</option>
+              <option value="_">Underscore _</option>
+              <option value="-">Hyphen -</option>
+              <option value=".">Dot .</option>
+            </select>
+          </label>
+          <label class="check"><input type="checkbox" id="rule-trim" checked> Trim ends</label>
+          <label class="check"><input type="checkbox" id="rule-collapse"> Collapse repeated spaces</label>
+          <label class="check"><input type="checkbox" id="rule-diacritics"> Strip accents</label>
+        </div>
+
+        <div class="rules-grid sub">
+          <fieldset>
+            <legend><label class="check"><input type="checkbox" id="num-enabled"> Numbering</label></legend>
+            <label class="field">Start<input type="number" id="num-start" value="1" step="1"></label>
+            <label class="field">Step<input type="number" id="num-step" value="1" step="1"></label>
+            <label class="field">Digits<input type="number" id="num-pad" value="3" min="1" max="10" step="1"></label>
+            <label class="field">Position
+              <select id="num-position"><option value="suffix">After name</option><option value="prefix">Before name</option></select>
+            </label>
+            <label class="field">Separator<input type="text" id="num-separator" value="-" maxlength="8" autocomplete="off"></label>
+          </fieldset>
+          <fieldset>
+            <legend><label class="check"><input type="checkbox" id="date-enabled"> Date stamp</label></legend>
+            <label class="field">Format
+              <select id="date-format">
+                <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+                <option value="YYYYMMDD">YYYYMMDD</option>
+                <option value="DD-MM-YYYY">DD-MM-YYYY</option>
+                <option value="YYYY-MM-DD_HHmm">YYYY-MM-DD_HHmm</option>
+                <option value="YYYY">YYYY</option>
+              </select>
+            </label>
+            <label class="field">Source
+              <select id="date-source"><option value="mtime">File modified time</option><option value="now">Now</option></select>
+            </label>
+            <label class="field">Position
+              <select id="date-position"><option value="prefix">Before name</option><option value="suffix">After name</option></select>
+            </label>
+            <label class="field">Separator<input type="text" id="date-separator" value="_" maxlength="8" autocomplete="off"></label>
+          </fieldset>
+          <fieldset>
+            <legend><label class="check"><input type="checkbox" id="meta-enabled"> Metadata stamp</label></legend>
+            <label class="field">Template<input type="text" id="meta-template" value="{parent}" maxlength="120" autocomplete="off"></label>
+            <p class="hint">{parent} {ext} {sizeKB} {sizeMB} {index} {year} {month} {day}</p>
+            <label class="field">Position
+              <select id="meta-position"><option value="prefix">Before name</option><option value="suffix">After name</option></select>
+            </label>
+            <label class="field">Separator<input type="text" id="meta-separator" value="_" maxlength="8" autocomplete="off"></label>
+          </fieldset>
+          <fieldset>
+            <legend>Extension</legend>
+            <label class="field">Mode
+              <select id="ext-mode">
+                <option value="keep">Keep</option>
+                <option value="lower">lowercase</option>
+                <option value="upper">UPPERCASE</option>
+                <option value="set">Set to…</option>
+                <option value="remove">Remove</option>
+              </select>
+            </label>
+            <label class="field">New extension<input type="text" id="ext-value" maxlength="17" placeholder="jpg" autocomplete="off"></label>
+          </fieldset>
+        </div>
+        <div class="toolbar-row">
+          <button type="button" id="rules-reset" class="btn">Reset rules</button>
+          <label class="field inline grow">Preset name
+            <input type="text" id="preset-name" maxlength="60" placeholder="My preset" autocomplete="off">
+          </label>
+          <button type="button" id="preset-save" class="btn">Save preset</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="preview-head">
+          <h2>Preview</h2>
+          <p class="summary" id="summary">0 files</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Current name</th><th>New name</th><th>Folder</th><th>Status</th><th></th></tr></thead>
+            <tbody id="preview-body"></tbody>
+          </table>
+          <p class="empty" id="preview-empty">The preview appears here. Conflicts and invalid names are flagged before anything changes.</p>
+        </div>
+        <div class="toolbar-row actions">
+          <button type="button" id="apply" class="btn btn-apply" disabled>Apply rename</button>
+          <button type="button" id="undo-last" class="btn" disabled>Undo last batch</button>
+          <button type="button" id="export-csv" class="btn" disabled>Export plan CSV</button>
+          <button type="button" id="export-json" class="btn" disabled>Export plan JSON</button>
+        </div>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="view" id="view-presets">
+      <div class="card">
+        <h2>Presets</h2>
+        <p class="hint">Loading a preset fills the rules on the Rename view. Your own presets are stored on this computer only.</p>
+        <div id="preset-list" class="preset-list"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-history">
+      <div class="card">
+        <h2>History &amp; undo</h2>
+        <p class="hint">Every applied batch writes a rollback log before the first file is renamed. Undo restores original names and refuses if a name has been taken since.</p>
+        <button type="button" id="history-refresh" class="btn">Refresh</button>
+        <div id="history-list" class="preset-list"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-guide">
+      <div class="card">
+        <h2>Guide</h2>
+        <div id="guide-body"></div>
+      </div>
+    </section>
+  </main>
+
+</div>
+
+<div class="modal-backdrop" id="confirm-modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <h2 id="confirm-title">Apply rename?</h2>
+    <p id="confirm-body"></p>
+    <div class="toolbar-row actions">
+      <button type="button" id="confirm-cancel" class="btn">Cancel</button>
+      <button type="button" id="confirm-ok" class="btn btn-apply">Apply</button>
+    </div>
+  </div>
+</div>
+
+<script src="core.js"></script>
+<script src="guide.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
